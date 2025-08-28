@@ -65,4 +65,29 @@ final class IndexController extends AbstractController
     // }
 
 
+    //new tutnover record
+    #[Route('/turnover', name: 'app_new_turnover', methods: ['POST'])]
+    public function newTurnover(Request $request, EntityManagerInterface $em): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        $salonId = $data['salon_id'] ?? null;
+        $amount = $data['amount'] ?? null;
+        $date = $data['date'] ?? null;
+
+        if (!$salonId || !$amount || !$date) {
+            return new JsonResponse(['message' => 'Missing required fields'], Response::HTTP_BAD_REQUEST);
+        }
+
+        // Create and persist the new Turnover entity
+        $turnover = new \App\Entity\Turnover();
+        $turnover->setSalonId($salonId);
+        $turnover->setAmount($amount);
+        $turnover->setDate(new \DateTime($date));
+
+        $em->persist($turnover);
+        $em->flush();
+
+        return new JsonResponse(['message' => 'New turnover record created successfully'], Response::HTTP_CREATED);
+    }
+
 }

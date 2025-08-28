@@ -17,7 +17,7 @@ class AppFixtures extends Fixture
              // Exécuter le script SQL data.sql après l'insertion de l'utilisateur
  
         $connection = $manager->getConnection();
-        $sqlFile = __DIR__ . '/Data/data.sql'; // Assurez-vous que le chemin est correct
+        $sqlFile = __DIR__ . '/Data/data.sql'; 
 
         if (file_exists($sqlFile)) {
             $sql = file_get_contents($sqlFile);

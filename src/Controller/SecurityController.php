@@ -14,7 +14,7 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class SecurityController extends AbstractController
 {
-    #[Route('/api/login_check', name: 'api_login_check', methods: ['POST'])]
+    #[Route('/api/login', name: 'api_login', methods: ['POST'])]
     public function login(#[CurrentUser] ?User $user): Response
     {
         // This route is protected by the json_login authenticator in security.yaml
