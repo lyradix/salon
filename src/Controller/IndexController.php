@@ -34,35 +34,29 @@ final class IndexController extends AbstractController
        return new JsonResponse($jsonData, 200, [], true);
     }
 
-    // Get all turnover records
-    #[Route('/turnover', name: 'app_turnover')]
-    public function getTurnover(
+// history of turnover for a salon for the last turnover entries
+    #[Route('/turnover/history/{salonId}', name: 'app_turnover_history
+', methods: ['GET'])]
+    public function getTurnoverHistory(
+        int $salonId,
         TurnoverRepository $turnoverRepository,
         SerializerInterface $serializer
-    ): JsonResponse
-    {
-       $data = $turnoverRepository->findAll();
-       $jsonData = $serializer->serialize($data, 'json', ['groups' => 'turnover:read']);
-       return new JsonResponse($jsonData, 200, [], true);
-    }
+    ): JsonResponse {
+        $data = $turnoverRepository->findBy(
+            ['salon_id' => $salonId],
+            ['date' => 'DESC'],
+            10 // Limit to last 10 entries
+        );
 
-    // get average turnover per salon in statistic when data is available in turnover table ans show in statistic table
-    // #[Route('/turnover/average', name: 'app_turnover_average')]
-    // public function getAverageTurnover(
-    //     TurnoverRepository $turnoverRepository,
-    //     SerializerInterface $serializer
-    // ): JsonResponse
-    // {
-    //     $data = $turnoverRepository->getAverageTurnover();
-    //     $jsonData = $serializer->serialize($data, 'json', ['groups' => 'turnover:read']);
+        if (empty($data)) {
+            return new JsonResponse(['message' => 'No turnover data found for this salon'], Response::HTTP_NOT_FOUND);
+        }
 
-    //     // Assuming $data is an array of turnover records, calculate the average
-    //     $totalAmount = 0;
-       
-    //     if ($data) {
-    //         $region_avg_turnover = 
-    //     }
-    // }
+        $jsonData = $serializer->serialize($data, 'json', ['groups' => 'turnover:read']);
+        return new JsonResponse($jsonData, 200, [], true);
+    }   
+
+
 
 
     //new tutnover record

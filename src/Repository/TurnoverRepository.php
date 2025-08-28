@@ -16,28 +16,69 @@ class TurnoverRepository extends ServiceEntityRepository
         parent::__construct($registry, Turnover::class);
     }
 
-    //    /**
-    //     * @return Turnover[] Returns an array of Turnover objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('t')
-    //            ->andWhere('t.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('t.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    /**
+     * Calculate the national average turnover for a given date
+     */
+    public function getNationalAverage(\DateTime $date): float
+    {
+        $result = $this->createQueryBuilder('t')
+            ->select('AVG(t.amount) as average')
+            ->where('t.date = :date')
+            ->setParameter('date', $date)
+            ->getQuery()
+            ->getOneOrNullResult();
 
-    //    public function findOneBySomeField($value): ?Turnover
-    //    {
-    //        return $this->createQueryBuilder('t')
-    //            ->andWhere('t.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+        return $result['average'] ?? 0.0;
+    }
+
+    /**
+     * Calculate the regional average turnover for a given date and department
+     */
+    public function getRegionalAverage(\DateTime $date, string $region): float
+    {
+        $result = $this->createQueryBuilder('t')
+            ->select('AVG(t.amount) as average')
+            ->where('t.date = :date')
+            ->andWhere('t.dept LIKE :region')
+            ->setParameter('date', $date)
+            ->setParameter('region', substr($region, 0, 1) . '%') // First digit represents the region
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $result['average'] ?? 0.0;
+    }
+
+    /**
+     * Calculate the departmental average turnover for a given date and department
+     */
+    public function getDepartmentalAverage(\DateTime $date, string $dept): float
+    {
+        $result = $this->createQueryBuilder('t')
+            ->select('AVG(t.amount) as average')
+            ->where('t.date = :date')
+            ->andWhere('t.dept = :dept')
+            ->setParameter('date', $date)
+            ->setParameter('dept', $dept)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $result['average'] ?? 0.0;
+    }
+
+    /**
+     * Get turnover for a specific salon and date
+     */
+    public function getSalonTurnover(\DateTime $date, Salons $salon): ?float
+    {
+        $result = $this->createQueryBuilder('t')
+            ->select('t.amount')
+            ->where('t.date = :date')
+            ->andWhere('t.salon_fk = :salon')
+            ->setParameter('date', $date)
+            ->setParameter('salon', $salon)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $result['amount'] ?? null;
+    }
 }
